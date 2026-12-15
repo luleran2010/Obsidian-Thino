@@ -10,7 +10,6 @@ export interface State extends AppSetting {
   editMemoId: string;
   commentMemoId: string;
   isMobileView: boolean;
-  showSiderbarInMobileView: boolean;
   changedByMemos: boolean;
 }
 
@@ -49,13 +48,6 @@ interface SetChangedByMemosAction {
   };
 }
 
-interface SetShowSidebarAction {
-  type: 'SET_SHOW_SIDEBAR_IN_MOBILE_VIEW';
-  payload: {
-    showSiderbarInMobileView: boolean;
-  };
-}
-
 interface SetAppSettingAction {
   type: 'SET_APP_SETTING';
   payload: Partial<AppSetting>;
@@ -63,7 +55,6 @@ interface SetAppSettingAction {
 
 export type Actions =
   | SetMobileViewAction
-  | SetShowSidebarAction
   | SetEditMemoIdAction
   | SetCommentMemoIdAction
   | SetMarkMemoIdAction
@@ -122,16 +113,6 @@ export function reducer(state: State, action: Actions) {
         changedByMemos: action.payload.changedByMemos,
       };
     }
-    case 'SET_SHOW_SIDEBAR_IN_MOBILE_VIEW': {
-      if (action.payload.showSiderbarInMobileView === state.showSiderbarInMobileView) {
-        return state;
-      }
-
-      return {
-        ...state,
-        showSiderbarInMobileView: action.payload.showSiderbarInMobileView,
-      };
-    }
     case 'SET_APP_SETTING': {
       return {
         ...state,
@@ -153,6 +134,5 @@ export const defaultState: State = {
   shouldUseMarkdownParser: true,
   useTinyUndoHistoryCache: false,
   isMobileView: false,
-  showSiderbarInMobileView: false,
   changedByMemos: false,
 };

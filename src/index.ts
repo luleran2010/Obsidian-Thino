@@ -1,18 +1,20 @@
 import { Notice, Platform, Plugin, TFile } from 'obsidian';
-import { FocusOnEditor, Memos, OpenDailyMemosWithMemos } from './memos';
+import { FocusOnEditor, Memos, OpenDailyMemosWithMemos, syncMemosSettings } from './memos';
 import { MEMOS_VIEW_TYPE } from './constants';
 import addIcons from './obComponents/customIcons';
 import { DEFAULT_SETTINGS, MemosSettings, MemosSettingTab } from './setting';
 import showDailyMemoDiaryDialog from './components/DailyMemoDiaryDialog';
 import { t } from './translations/helper';
-import { memoService } from './services';
+import { dailyNotesService, memoService } from './services';
 
 export default class MemosPlugin extends Plugin {
-  public settings: MemosSettings;
+  public declare settings: MemosSettings;
 
   async onload(): Promise<void> {
     console.log('obsidian-memos loading...');
     await this.loadSettings();
+    dailyNotesService.getApp(this.app);
+    syncMemosSettings(this.settings);
 
     this.registerView(MEMOS_VIEW_TYPE, (leaf) => new Memos(leaf, this));
 
@@ -29,7 +31,6 @@ export default class MemosPlugin extends Plugin {
   }
 
   onunload() {
-    this.app.workspace.detachLeavesOfType(MEMOS_VIEW_TYPE);
     new Notice(t('Close Memos Successfully'));
   }
 
@@ -67,7 +68,7 @@ export default class MemosPlugin extends Plugin {
     );
   }
 
-  onRegisterProjectView(data: DataFrame, contentEl: HTMLElement) {
+  onRegisterProjectView(data: { fields: Array<{ name: string }> }, contentEl: HTMLElement) {
     contentEl.createEl('h1', { text: 'Debug' });
 
     const ul = contentEl.createEl('ul');
@@ -141,18 +142,16 @@ export default class MemosPlugin extends Plugin {
     });
 
     const leaves = this.app.workspace.getLeavesOfType(MEMOS_VIEW_TYPE);
-    if (!(leaves.length > 0)) {
+    if (leaves.length > 0) {
+      if (this.settings.FocusOnEditor) {
+        const leaf = leaves[0];
+        (leaf.view.containerEl.querySelector('textarea') as HTMLTextAreaElement | null)?.focus();
+      }
       return;
     }
-    if (this.settings.FocusOnEditor) {
-      const leaf = leaves[0];
-      leaf.view.containerEl.querySelector('textarea').focus();
-      return;
+    if (this.settings.OpenMemosAutomatically) {
+      await this.openMemos();
     }
-    if (!this.settings.OpenMemosAutomatically) {
-      return;
-    }
-    this.openMemos();
   }
 
   openDailyMemo() {
@@ -173,21 +172,19 @@ export default class MemosPlugin extends Plugin {
 
   async openMemos() {
     const workspace = this.app.workspace;
-    workspace.detachLeavesOfType(MEMOS_VIEW_TYPE);
-    // const leaf = workspace.getLeaf(
-    //   !Platform.isMobile && workspace.activeLeaf && workspace.activeLeaf.view instanceof FileView,
-    // );
-    const leaf = workspace.getLeaf(false);
-    await leaf.setViewState({ type: MEMOS_VIEW_TYPE });
-    workspace.revealLeaf(leaf);
+    const existingLeaves = workspace.getLeavesOfType(MEMOS_VIEW_TYPE);
+    let leaf = existingLeaves[0];
+    if (!leaf) {
+      leaf = workspace.getRightLeaf(false) ?? workspace.getRightLeaf(true) ?? workspace.getLeaf(true);
+      await leaf.setViewState({ type: MEMOS_VIEW_TYPE, active: true });
+    }
+    await workspace.revealLeaf(leaf);
 
     if (!FocusOnEditor) {
       return;
     }
 
-    if (leaf.view.containerEl.querySelector('textarea') !== undefined) {
-      leaf.view.containerEl.querySelector('textarea').focus();
-    }
+    (leaf.view.containerEl.querySelector('textarea') as HTMLTextAreaElement | null)?.focus();
   }
 
   searchIt() {
@@ -196,12 +193,11 @@ export default class MemosPlugin extends Plugin {
     if (!(leaves.length > 0)) {
       this.openMemos();
       return;
-      // this.openMemos();
     }
 
     const leaf = leaves[0];
-    workspace.setActiveLeaf(leaf);
-    (leaf.view.containerEl.querySelector('.search-bar-inputer .text-input') as HTMLElement).focus();
+    workspace.setActiveLeaf(leaf, { focus: true });
+    (leaf.view.containerEl.querySelector('.search-bar-inputer .text-input') as HTMLElement | null)?.focus();
   }
 
   focusOnEditor() {
@@ -210,12 +206,11 @@ export default class MemosPlugin extends Plugin {
     if (!(leaves.length > 0)) {
       this.openMemos();
       return;
-      // this.openMemos();
     }
 
     const leaf = leaves[0];
-    workspace.setActiveLeaf(leaf);
-    leaf.view.containerEl.querySelector('textarea').focus();
+    workspace.setActiveLeaf(leaf, { focus: true });
+    (leaf.view.containerEl.querySelector('textarea') as HTMLTextAreaElement | null)?.focus();
   }
 
   noteIt() {
@@ -224,12 +219,11 @@ export default class MemosPlugin extends Plugin {
     if (!(leaves.length > 0)) {
       new Notice(t('Please Open Memos First'));
       return;
-      // this.openMemos();
     }
 
     const leaf = leaves[0];
-    workspace.setActiveLeaf(leaf);
-    leaf.view.containerEl.querySelector('.memo-editor .confirm-btn').click();
+    workspace.setActiveLeaf(leaf, { focus: true });
+    (leaf.view.containerEl.querySelector('.memo-editor .confirm-btn') as HTMLElement | null)?.click();
   }
 
   changeStatus() {
@@ -238,19 +232,23 @@ export default class MemosPlugin extends Plugin {
     if (!(leaves.length > 0)) {
       new Notice(t('Please Open Memos First'));
       return;
-      // this.openMemos();
     }
 
     const leaf = leaves[0];
-    workspace.setActiveLeaf(leaf);
-    leaf.view.containerEl.querySelector('.list-or-task').click();
+    workspace.setActiveLeaf(leaf, { focus: true });
+    leaf.view.containerEl.querySelector('.list-or-task')?.dispatchEvent(new MouseEvent('click', { bubbles: true }));
   }
 
   async showInPopover() {
     const workspace = this.app.workspace;
-    workspace.detachLeavesOfType(MEMOS_VIEW_TYPE);
-    const leaf = await window.app.plugins.getPlugin('obsidian-hover-editor')?.spawnPopover();
+    const hoverEditor = this.app.plugins.getPlugin('obsidian-hover-editor');
+    const leaf = await hoverEditor?.spawnPopover();
+    if (!leaf) {
+      new Notice('Hover Editor plugin is not enabled');
+      return;
+    }
 
+    workspace.detachLeavesOfType(MEMOS_VIEW_TYPE);
     await leaf.setViewState({ type: MEMOS_VIEW_TYPE });
     workspace.revealLeaf(leaf);
     leaf.view.containerEl.classList.add('mobile-view');
@@ -258,8 +256,6 @@ export default class MemosPlugin extends Plugin {
       return;
     }
 
-    if (leaf.view.containerEl.querySelector('textarea') !== undefined) {
-      leaf.view.containerEl.querySelector('textarea').focus();
-    }
+    (leaf.view.containerEl.querySelector('textarea') as HTMLTextAreaElement | null)?.focus();
   }
 }

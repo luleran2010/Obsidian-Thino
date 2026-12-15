@@ -4,7 +4,8 @@
 .theme-light div[data-type='memos_view'] .memo-wrapper {
   .flex(column, flex-start, flex-start);
   width: 100%;
-  padding: 12px 18px;
+  padding: 10px 12px;
+  box-sizing: border-box;
   background-color: rgb(255, 255, 255);
   border-radius: 8px;
   border: 1px solid #f1f1f1;
@@ -21,7 +22,7 @@
     .flex(row, space-between, center);
     width: 100%;
     height: 24px;
-    margin-bottom: 14px;
+    margin-bottom: 6px;
 
     > .memo-top-left-wrapper {
       .flex(row, flex-start, center);
@@ -61,7 +62,7 @@
           position: absolute;
           flex-wrap: nowrap;
           top: calc(100% - 14px);
-          right: -16px;
+          right: -4px;
           width: auto;
           height: auto;
           padding: 12px;
@@ -139,6 +140,9 @@
 
   > .memo-content-text {
     width: 100%;
+    font-size: 14px;
+    word-break: break-word;
+    overflow-wrap: anywhere;
   }
 
   > .images-wrapper {
@@ -260,7 +264,8 @@
 .theme-dark div[data-type='memos_view'] .memo-wrapper {
   .flex(column, flex-start, flex-start);
   width: 100%;
-  padding: 12px 18px;
+  padding: 10px 12px;
+  box-sizing: border-box;
   background-color: #303030;
   border-radius: 8px;
   border: 1px solid #4a4a4a;
@@ -278,7 +283,7 @@
     .flex(row, space-between, center);
     width: 100%;
     height: 24px;
-    margin-bottom: 14px;
+    margin-bottom: 6px;
 
     > .memo-top-left-wrapper {
       .flex(row, flex-start, center);
@@ -320,7 +325,7 @@
         position: absolute;
         flex-wrap: nowrap;
         top: calc(100% - 14px);
-        right: -16px;
+        right: -4px;
         width: auto;
         height: auto;
         padding: 12px;
@@ -400,6 +405,9 @@
 
   > .memo-content-text {
     width: 100%;
+    font-size: 14px;
+    word-break: break-word;
+    overflow-wrap: anywhere;
   }
 
   > .images-wrapper {

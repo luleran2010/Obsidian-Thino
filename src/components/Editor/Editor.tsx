@@ -6,7 +6,6 @@ import useRefresh from '../../hooks/useRefresh';
 import Only from '../common/OnlyWhen';
 import '../../less/editor.less';
 import ReactTextareaAutocomplete from '@webscopeio/react-textarea-autocomplete';
-import { usedTags } from '../../obComponents/obTagSuggester';
 import '../../less/suggest.less';
 import { FocusOnEditor, SaveMemoButtonIcon, SaveMemoButtonLabel } from '../../memos';
 import { getSuggestions } from '../../obComponents/obFileSuggester';
@@ -50,8 +49,8 @@ interface EditorProps {
 }
 
 //eslint-disable-next-line
-const TItem = ({ entity: { name, char, file } }: ItemProps) => {
-  return <div>{`${char}`}</div>;
+const TItem = ({ entity }: { entity: any }) => {
+  return <div>{`${entity?.char ?? ''}`}</div>;
 };
 //eslint-disable-next-line
 const Loading = ({ data }: LoadingProps) => {
@@ -86,6 +85,7 @@ const Editor = forwardRef((props: EditorProps, ref: React.ForwardedRef<EditorRef
   // const [showDatePicker, toggleShowDatePicker] = useToggle(false);
 
   useEffect(() => {
+    const { app } = appStore.getState().dailyNotesState;
     const leaves = app.workspace.getLeavesOfType(MEMOS_VIEW_TYPE);
     let memosHeight;
     let leafView;
@@ -194,29 +194,7 @@ const Editor = forwardRef((props: EditorProps, ref: React.ForwardedRef<EditorRef
 
     const { fileManager } = appStore.getState().dailyNotesState.app;
 
-    if (event.currentTrigger === '#') {
-      const prevValue = editorRef.current.value;
-      let removeCharNum;
-      if (actualToken !== null && actualToken !== undefined) {
-        removeCharNum = actualToken.length;
-      } else {
-        removeCharNum = 0;
-      }
-      let behindCharNum = editorRef.current.selectionStart;
-      for (let i = 0; i < prevValue.length; i++) {
-        if (!/\s/g.test(prevValue[behindCharNum])) {
-          behindCharNum++;
-        }
-      }
-
-      editorRef.current.value =
-        //eslint-disable-next-line
-        prevValue.slice(0, editorRef.current.selectionStart - removeCharNum) +
-        event.item.char +
-        prevValue.slice(behindCharNum);
-      handleContentChangeCallback(editorRef.current.value);
-      refresh();
-    } else if (event.currentTrigger === '[[') {
+    if (event.currentTrigger === '[[') {
       const filePath = fileManager.generateMarkdownLink(event.item.file, event.item.file.path, '', '');
 
       const prevValue = editorRef.current.value;
@@ -330,27 +308,17 @@ const Editor = forwardRef((props: EditorProps, ref: React.ForwardedRef<EditorRef
           onItemSelected={handleInsertTrigger}
           scrollToItem={true}
           trigger={{
-            '#': {
-              dataProvider: (token) => {
-                actualToken = token;
-                return usedTags(token).map(({ name, char }) => ({ name, char }));
-              },
-              //eslint-disable-next-line
-              component: TItem,
-              afterWhitespace: true,
-              output: (item) => item.char,
-            },
             '[[': {
-              dataProvider: (token) => {
+              dataProvider: (token: string) => {
                 actualToken = token;
                 return getSuggestions(token)
                   .slice(0, 10)
-                  .map(({ name, char, file }) => ({ name, char, file }));
+                  .map(({ name, char, file }: { name: string; char: string; file: TFile }) => ({ name, char, file }));
               },
               //eslint-disable-next-line
               component: TItem,
               afterWhitespace: true,
-              output: (item: string) => item.char,
+              output: (item: any) => item.char,
             },
           }}
         />

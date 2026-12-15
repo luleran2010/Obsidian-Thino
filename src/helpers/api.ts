@@ -1,13 +1,8 @@
 // import utils from "./utils";
 
-import { findQuery } from '../obComponents/obGetQueries';
-import { createObsidianQuery } from '../obComponents/obCreateQuery';
 import { getMemos } from '../obComponents/obGetMemos';
-import { updateObsidianQuery } from '../obComponents/obUpdateQuery';
 import { obHideMemo } from '../obComponents/obHideMemo';
 import { deleteForever, getDeletedMemos, restoreDeletedMemo } from '../obComponents/obDeleteMemo';
-import { deleteQueryForever } from '../obComponents/obDeleteQuery';
-import { pinQueryInFile, unpinQueryInFile } from '../obComponents/obPinQuery';
 
 // type ResponseType<T = unknown> = {
 //   succeed: boolean;
@@ -174,73 +169,6 @@ namespace api {
     //   url: `/api/memo/${memoId}`,
     // });
   }
-
-  export function getMyQueries() {
-    return findQuery();
-    // return request<Model.Query[]>({
-    //   method: "GET",
-    //   url: "/api/query/all",
-    // });
-  }
-
-  //eslint-disable-next-line
-  export function createQuery(title: string, querystring: string) {
-    return createObsidianQuery(title, querystring);
-    // return request<Model.Query>({
-    //   method: "PUT",
-    //   url: "/api/query/",
-    //   data: { title, querystring },
-    // });
-  }
-
-  //eslint-disable-next-line
-  export function updateQuery(queryId: string, title: string, querystring: string) {
-    return updateObsidianQuery(queryId, title, querystring);
-    // return request<Model.Query>({
-    //   method: "PATCH",
-    //   url: `/api/query/${queryId}`,
-    //   data: { title, querystring },
-    // });
-  }
-
-  //eslint-disable-next-line
-  export function deleteQueryById(queryId: string) {
-    return deleteQueryForever(queryId);
-    // return request({
-    //   method: "DELETE",
-    //   url: `/api/query/${queryId}`,
-    // });
-  }
-
-  //eslint-disable-next-line
-  export function pinQuery(queryId: string) {
-    return pinQueryInFile(queryId);
-    // return request({
-    //   method: "PATCH",
-    //   url: `/api/query/${queryId}`,
-    //   data: { pinnedAt: utils.getDateTimeString(Date.now()) },
-    // });
-  }
-
-  //eslint-disable-next-line
-  export function unpinQuery(queryId: string) {
-    return unpinQueryInFile(queryId);
-    // return request({
-    //   method: "PATCH",
-    //   url: `/api/query/${queryId}`,
-    //   data: { pinnedAt: "" },
-    // });
-  }
-
-  //eslint-disable-next-line
-  // export function uploadFile(formData: FormData) {
-  //   // return request<Model.Resource>({
-  //   //   method: "PUT",
-  //   //   url: "/api/resource/",
-  //   //   data: formData,
-  //   //   dataType: "file",
-  //   // });
-  // }
 }
 
 export default api;

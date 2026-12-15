@@ -11,17 +11,27 @@ export async function obHideMemo(memoid: string): Promise<Model.Memo> {
   const { dailyNotes } = dailyNotesService.getState();
   if (/\d{14,}/.test(memoid)) {
     const { vault } = appStore.getState().dailyNotesState.app;
-    const timeString = memoid.slice(0, 13);
+    const timeString = memoid.slice(0, 14);
     const idString = parseInt(memoid.slice(14));
     const changeDate = moment(timeString, 'YYYYMMDDHHmmSS');
     const dailyNote = getDailyNote(changeDate, dailyNotes);
-    const fileContent = await vault.read(dailyNote);
-    const fileLines = getAllLinesFromFile(fileContent);
-    const content = extractContentfromText(fileLines[idString]);
-    const originalLine = '- ' + memoid + ' ' + content;
-    const newLine = fileLines[idString];
-    const newFileContent = fileContent.replace(newLine, '');
-    await vault.modify(dailyNote, newFileContent);
+    if (!dailyNote) {
+      return;
+    }
+    let originalLine = '';
+    await vault.process(dailyNote, (fileContent) => {
+      const fileLines = getAllLinesFromFile(fileContent);
+      const newLine = fileLines[idString];
+      if (newLine === undefined) {
+        return fileContent;
+      }
+      const content = extractContentfromText(newLine);
+      originalLine = '- ' + memoid + ' ' + content;
+      return fileContent.replace(newLine, '');
+    });
+    if (!originalLine) {
+      return;
+    }
     const deleteDate = await sendMemoToDelete(originalLine);
     return deleteDate;
   }

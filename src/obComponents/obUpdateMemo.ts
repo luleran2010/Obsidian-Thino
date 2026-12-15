@@ -1,6 +1,5 @@
-import { moment, TFile } from 'obsidian';
+import { moment, normalizePath, TFile } from 'obsidian';
 import { getDailyNote } from 'obsidian-daily-notes-interface';
-// import appStore from "../stores/appStore";
 import dailyNotesService from '../services/dailyNotesService';
 import appStore from '../stores/appStore';
 
@@ -12,7 +11,7 @@ export async function changeMemo(
   path?: string,
 ): Promise<Model.Memo> {
   const { dailyNotes } = dailyNotesService.getState();
-  const { vault, metadataCache } = appStore.getState().dailyNotesState.app;
+  const { vault } = appStore.getState().dailyNotesState.app;
   const timeString = memoid.slice(0, 14);
   const idString = parseInt(memoid.slice(14));
   let changeDate: moment.Moment;
@@ -22,19 +21,21 @@ export async function changeMemo(
     changeDate = moment(timeString, 'YYYYMMDDHHmmss');
   }
 
-  let file;
-  if (path !== undefined) {
-    file = metadataCache.getFirstLinkpathDest('', path);
-  } else {
-    file = getDailyNote(changeDate, dailyNotes);
+  const file =
+    path !== undefined ? vault.getAbstractFileByPath(normalizePath(path)) : getDailyNote(changeDate, dailyNotes);
+  if (!(file instanceof TFile)) {
+    throw new Error('Memo file not found');
   }
-  const fileContent = await vault.read(file);
-  const fileLines = getAllLinesFromFile(fileContent);
   const removeEnter = content.replace(/\n/g, '<br>');
-  const originalLine = fileLines[idString];
-  const newLine = fileLines[idString].replace(originalContent, removeEnter);
-  const newFileContent = fileContent.replace(originalLine, newLine);
-  await vault.modify(file, newFileContent);
+  await vault.process(file, (fileContent) => {
+    const fileLines = getAllLinesFromFile(fileContent);
+    const originalLine = fileLines[idString];
+    if (originalLine === undefined) {
+      return fileContent;
+    }
+    const newLine = originalLine.replace(originalContent, removeEnter);
+    return fileContent.replace(originalLine, newLine);
+  });
   return {
     id: memoid,
     content: removeEnter,

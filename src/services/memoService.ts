@@ -1,5 +1,4 @@
 import api from '../helpers/api';
-import { FIRST_TAG_REG, NOP_FIRST_TAG_REG, TAG_REG } from '../helpers/consts';
 import utils from '../helpers/utils';
 import appStore from '../stores/appStore';
 import { waitForInsert } from '../obComponents/obCreateMemo';
@@ -171,44 +170,6 @@ class MemoService {
     appStore.dispatch({
       type: 'EDIT_COMMENT_MEMO',
       payload: memo,
-    });
-  }
-
-  public updateTagsState() {
-    const { memos } = this.getState();
-    const tagsSet = new Set<string>();
-    const tempTags = new Set<string>();
-    const tags = [] as string[];
-    for (const m of memos) {
-      for (const t of Array.from(m.content.match(TAG_REG) ?? [])) {
-        tagsSet.add(t.replace(TAG_REG, '$1').trim());
-        tempTags.add(t.replace(TAG_REG, '$1').trim());
-      }
-      for (const t of Array.from(m.content.match(NOP_FIRST_TAG_REG) ?? [])) {
-        tagsSet.add(t.replace(NOP_FIRST_TAG_REG, '$1').trim());
-        tempTags.add(t.replace(NOP_FIRST_TAG_REG, '$1').trim());
-      }
-      for (const t of Array.from(m.content.match(FIRST_TAG_REG) ?? [])) {
-        tagsSet.add(t.replace(FIRST_TAG_REG, '$2').trim());
-        tempTags.add(t.replace(FIRST_TAG_REG, '$2').trim());
-      }
-      Array.from(tempTags).forEach((t) => {
-        tags.push(t);
-      });
-      tempTags.clear();
-    }
-
-    const counts = {} as { [key: string]: number };
-    tags.forEach(function (x) {
-      counts[x] = (counts[x] || 0) + 1;
-    });
-
-    appStore.dispatch({
-      type: 'SET_TAGS',
-      payload: {
-        tags: Array.from(tagsSet),
-        tagsNum: counts,
-      },
     });
   }
 

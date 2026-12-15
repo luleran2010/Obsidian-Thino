@@ -3,20 +3,23 @@
 .theme-light div[data-type='memos_view'] .filter-query-container {
   .flex(row, space-between, center);
   width: 100%;
+  box-sizing: border-box;
   flex-wrap: wrap;
-  // padding: 12px 12px;
-  padding: 4px 12px;
-  padding-bottom: 4px;
-  font-size: 13px;
-  line-height: 1.8;
+  gap: 4px;
+  padding: 4px 6px;
+  font-size: 12px;
+  line-height: 1.6;
 
   > .filter-query {
-    .flex(row, flex-start, flex-start);
+    .flex(row, flex-start, center);
+    flex-wrap: wrap;
+    min-width: 0;
+    gap: 4px;
 
     > .tip-text {
       padding: 2px 0;
-      margin-left: -6px;
-      margin-right: 3px;
+      margin-left: 0;
+      margin-right: 2px;
     }
 
     > .filter-item-container {
@@ -66,26 +69,29 @@
 //}
 
 .theme-light div[data-type='memos_view'].mobile-view .filter-query-container {
-  padding-left: 20px;
+  padding-left: 6px;
 }
 
 .theme-dark div[data-type='memos_view'] .filter-query-container {
   .flex(row, space-between, center);
   width: 100%;
+  box-sizing: border-box;
   flex-wrap: wrap;
-  // padding: 12px 12px;
-  padding: 4px 12px;
-  padding-bottom: 4px;
-  font-size: 13px;
-  line-height: 1.8;
+  gap: 4px;
+  padding: 4px 6px;
+  font-size: 12px;
+  line-height: 1.6;
 
   > .filter-query {
-    .flex(row, flex-start, flex-start);
+    .flex(row, flex-start, center);
+    flex-wrap: wrap;
+    min-width: 0;
+    gap: 4px;
 
     > .tip-text {
       padding: 2px 0;
-      margin-left: -6px;
-      margin-right: 3px;
+      margin-left: 0;
+      margin-right: 2px;
       color: @text-dark-black;
     }
 
@@ -136,5 +142,5 @@
 //}
 
 .theme-dark div[data-type='memos_view'].mobile-view .filter-query-container {
-  padding-left: 20px;
+  padding-left: 6px;
 }

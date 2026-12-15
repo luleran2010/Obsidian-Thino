@@ -1,8 +1,8 @@
 import { moment, Notice, TFile } from 'obsidian';
-import { createDailyNote } from 'obsidian-daily-notes-interface';
-import { getDailyNoteSettings } from '_obsidian-daily-notes-interface@0.9.4@obsidian-daily-notes-interface';
+import { createDailyNote, getDailyNoteSettings } from 'obsidian-daily-notes-interface';
 import { t } from '../translations/helper';
 import { UseDailyOrPeriodic } from '../memos';
+import dailyNotesService from '../services/dailyNotesService';
 
 namespace utils {
   export function getNowTimeStamp(): number {
@@ -110,7 +110,7 @@ namespace utils {
     };
   }
 
-  export function debouncePlus(fn: FunctionType, delay: number, immdiate = false, resultCallback) {
+  export function debouncePlus(fn: FunctionType, delay: number, immdiate = false, resultCallback?: (res: any) => void) {
     let timer: number = null;
     let isInvoke = false;
 
@@ -252,9 +252,10 @@ namespace utils {
 
   export async function createDailyNoteCheck(date: any): Promise<TFile> {
     let file;
+    const app = dailyNotesService.getState().app;
 
-    if (window.app.plugins?.getPlugin('periodic-notes')?.calendarSetManager.getActiveConfig('day')?.enabled) {
-      const periodicNotes = window.app.plugins.getPlugin('periodic-notes');
+    if (app?.plugins?.getPlugin('periodic-notes')?.calendarSetManager?.getActiveConfig('day')?.enabled) {
+      const periodicNotes = app.plugins.getPlugin('periodic-notes');
       file = await periodicNotes.createPeriodicNote('day', date);
       return file;
     }
@@ -265,13 +266,14 @@ namespace utils {
 }
 
 export function getDailyNoteFormat(): string {
+  const app = dailyNotesService.getState().app;
   let dailyNoteFormat = '';
 
   let dailyNoteTempForPeriodicNotes = '';
-  const folderFromPeriodicNotesNew = window.app.plugins
-    .getPlugin('periodic-notes')
-    ?.calendarSetManager?.getActiveConfig('day')?.folder;
-  const folderFromPeriodicNotes = window.app.plugins.getPlugin('periodic-notes')?.settings?.daily?.format;
+  const folderFromPeriodicNotesNew = app?.plugins
+    ?.getPlugin('periodic-notes')
+    ?.calendarSetManager?.getActiveConfig('day')?.format;
+  const folderFromPeriodicNotes = app?.plugins?.getPlugin('periodic-notes')?.settings?.daily?.format;
 
   if (folderFromPeriodicNotesNew === undefined) {
     dailyNoteTempForPeriodicNotes = folderFromPeriodicNotes;
@@ -293,28 +295,16 @@ export function getDailyNoteFormat(): string {
     new Notice(t("You didn't set format for daily notes in both periodic-notes and daily-notes plugins."));
   }
   return dailyNoteFormat;
-  // if (window.app.plugins.getPlugin('periodic-notes')?.calendarSetManager?.getActiveConfig('day').enabled) {
-  //   const periodicNotes = window.app.plugins.getPlugin('periodic-notes');
-  //   dailyNoteFormat = periodicNotes.calendarSetManager.getActiveConfig('day').format || 'YYYY-MM-DD';
-  //   return dailyNoteFormat;
-  // }
-  // if (window.app.plugins.getPlugin('periodic-notes')?.settings?.daily) {
-  //   const dailyNotes = window.app.plugins.getPlugin('periodic-notes');
-  //   dailyNoteFormat = dailyNotes.settings.daily.format || 'YYYY-MM-DD';
-  //   return dailyNoteFormat;
-  // }
-  // const dailyNotesSetting = getDailyNoteSettings();
-  // dailyNoteFormat = dailyNotesSetting.format;
-  // return dailyNoteFormat;
 }
 
 export function getDailyNotePath(): string {
+  const app = dailyNotesService.getState().app;
   let dailyNotePath = '';
   let dailyNoteTempForPeriodicNotes = '';
-  const folderFromPeriodicNotesNew = window.app.plugins
-    .getPlugin('periodic-notes')
+  const folderFromPeriodicNotesNew = app?.plugins
+    ?.getPlugin('periodic-notes')
     ?.calendarSetManager?.getActiveConfig('day')?.folder;
-  const folderFromPeriodicNotes = window.app.plugins.getPlugin('periodic-notes')?.settings?.daily?.folder;
+  const folderFromPeriodicNotes = app?.plugins?.getPlugin('periodic-notes')?.settings?.daily?.folder;
 
   if (folderFromPeriodicNotesNew === undefined) {
     dailyNoteTempForPeriodicNotes = folderFromPeriodicNotes;

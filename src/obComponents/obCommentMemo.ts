@@ -1,6 +1,6 @@
 import appStore from '../stores/appStore';
 import { CommentOnMemos, CommentsInOriginalNotes } from '../memos';
-import { moment } from 'obsidian';
+import { moment, normalizePath, TFile } from 'obsidian';
 import { getAPI } from 'obsidian-dataview';
 
 interface MContent {
@@ -37,15 +37,14 @@ export async function commentMemo(
   hasID?: string,
 ): Promise<Model.Memo> {
   // const plugin = window.plugin;
-  const { vault, metadataCache } =
-    appStore.getState().dailyNotesState.app === undefined ? app : appStore.getState().dailyNotesState.app;
+  const { vault } = appStore.getState().dailyNotesState.app;
   const removeEnter = MemoContent.replace(/\n/g, '<br>');
 
   if (path === undefined) {
     return;
   }
 
-  const file = metadataCache.getFirstLinkpathDest('', path);
+  const file = vault.getAbstractFileByPath(normalizePath(path));
   const time = moment();
   const formatTime = time.format('YYYYMMDDHHmmss');
   const ID = oriID.slice(14);
@@ -54,7 +53,7 @@ export async function commentMemo(
   const newContent = formatTime + ' ' + removeEnter.trim();
   const newLineContent = indent + '- ' + formatTime + ' ' + removeEnter.trim();
 
-  if (file) {
+  if (file instanceof TFile) {
     let underComments;
     if (CommentOnMemos && CommentsInOriginalNotes) {
       const dataviewAPI = getAPI();
@@ -62,7 +61,7 @@ export async function commentMemo(
         try {
           underComments = dataviewAPI
             .page(file.path)
-            ?.file.lists.values?.filter((item: object) => item.line === parseInt(ID));
+            ?.file.lists.values?.filter((item: any) => item.line === parseInt(ID));
         } catch (e) {
           console.error(e);
         }
@@ -70,6 +69,10 @@ export async function commentMemo(
     }
 
     const fileContents = await vault.read(file);
+
+    if (!underComments || underComments.length === 0) {
+      return;
+    }
 
     let endLine = 0;
     if (underComments[0].children.values.length > 0) {

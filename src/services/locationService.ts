@@ -32,17 +32,13 @@ class LocationService {
       pathname: '/',
       hash: '',
       query: {
-        tag: '',
         duration: null,
         text: '',
         type: '',
-        filter: '',
       },
     };
-    state.query.tag = urlParams.get('tag') ?? '';
     state.query.type = (urlParams.get('type') ?? '') as MemoSpecType;
     state.query.text = urlParams.get('text') ?? '';
-    state.query.filter = urlParams.get('filter') ?? '';
     const from = parseInt(urlParams.get('from') ?? '0');
     const to = parseInt(urlParams.get('to') ?? '0');
     if (to > from && to !== 0) {
@@ -67,11 +63,9 @@ class LocationService {
     appStore.dispatch({
       type: 'SET_QUERY',
       payload: {
-        tag: '',
         duration: null,
         text: '',
         type: '',
-        filter: '',
       },
     });
 
@@ -142,15 +136,6 @@ class LocationService {
     // updateLocationUrl();
   };
 
-  public setMemoFilter = (filterId: string) => {
-    appStore.dispatch({
-      type: 'SET_QUERY_FILTER',
-      payload: filterId,
-    });
-
-    // updateLocationUrl();
-  };
-
   public setTextQuery = (text: string) => {
     appStore.dispatch({
       type: 'SET_TEXT',
@@ -167,17 +152,6 @@ class LocationService {
       type: 'SET_DURATION_QUERY',
       payload: {
         duration,
-      },
-    });
-
-    // updateLocationUrl();
-  };
-
-  public setTagQuery = (tag: string) => {
-    appStore.dispatch({
-      type: 'SET_TAG_QUERY',
-      payload: {
-        tag,
       },
     });
 

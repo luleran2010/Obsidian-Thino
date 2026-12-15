@@ -31,8 +31,10 @@
     .flex(column, flex-start, flex-start);
     flex-grow: 1;
     width: 100%;
+    box-sizing: border-box;
     overflow-y: scroll;
-    padding-bottom: 64px;
+    gap: 8px;
+    padding: 0 0 40px 0;
     .hide-scroll-bar();
 
     > .memo-wrapper {
@@ -75,7 +77,7 @@
 
 .theme-light {
   div[data-type='memos_view'].mobile-view .deleted-memos-container {
-    padding: 0 12px;
+    padding: 0 0 40px 0;
   }
 
   div[data-type='memos_view'].mobile-view .memo-trash-wrapper {
@@ -132,8 +134,10 @@
     flex-grow: 1;
     font-size: 15px;
     width: 100%;
+    box-sizing: border-box;
     overflow-y: scroll;
-    padding-bottom: 64px;
+    gap: 8px;
+    padding: 0 0 40px 0;
     color: @text-dark-black;
     .hide-scroll-bar();
 
@@ -177,7 +181,7 @@
 
 .theme-dark {
   div[data-type='memos_view'].mobile-view .deleted-memos-container {
-    padding: 0 12px;
+    padding: 0 0 40px 0;
   }
 
   div[data-type='memos_view'].mobile-view .memo-trash-wrapper {

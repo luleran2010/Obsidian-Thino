@@ -1,6 +1,6 @@
-import { App, DropdownComponent, PluginSettingTab, Setting } from 'obsidian';
+import { App, DropdownComponent, normalizePath, PluginSettingTab, Setting, TFile } from 'obsidian';
 import type MemosPlugin from './index';
-import memoService from './services/memoService';
+import { syncMemosSettings } from './memos';
 import { t } from './translations/helper';
 import { getDailyNotePath } from './helpers/utils';
 
@@ -29,8 +29,6 @@ export interface MemosSettings {
   AddBlankLineWhenDate: boolean;
   AutoSaveWhenOnMobile: boolean;
   DeleteFileName: string;
-  QueryFileName: string;
-  UseVaultTags: boolean;
   DefaultLightBackgroundImage: string;
   DefaultDarkBackgroundImage: string;
   DefaultMemoComposition: string;
@@ -40,7 +38,6 @@ export interface MemosSettings {
   FetchMemosMark: string;
   FetchMemosFromNote: boolean;
   ShowCommentOnMemos: boolean;
-  ShowLeftSideBar: boolean;
 }
 
 export const DEFAULT_SETTINGS: MemosSettings = {
@@ -69,8 +66,6 @@ export const DEFAULT_SETTINGS: MemosSettings = {
   AddBlankLineWhenDate: false,
   AutoSaveWhenOnMobile: false,
   DeleteFileName: 'delete',
-  QueryFileName: 'query',
-  UseVaultTags: false,
   DefaultLightBackgroundImage: '',
   DefaultDarkBackgroundImage: '',
   DefaultMemoComposition: '{TIME} {CONTENT}',
@@ -79,7 +74,6 @@ export const DEFAULT_SETTINGS: MemosSettings = {
   FetchMemosMark: '#memo',
   FetchMemosFromNote: false,
   ShowCommentOnMemos: false,
-  ShowLeftSideBar: false,
 };
 
 export class MemosSettingTab extends PluginSettingTab {
@@ -95,19 +89,23 @@ export class MemosSettingTab extends PluginSettingTab {
   applySettingsUpdate() {
     clearTimeout(this.applyDebounceTimer);
     const plugin = this.plugin;
-    this.applyDebounceTimer = window.setTimeout(() => {
-      plugin.saveSettings();
+    syncMemosSettings(plugin.settings);
+    this.applyDebounceTimer = window.setTimeout(async () => {
+      await plugin.saveSettings();
+      (plugin.app.workspace as any).trigger('obsidian-memos:settings-updated');
     }, 100);
-    memoService.updateTagsState();
   }
 
   async changeFileName(originalFileName: string, fileName: string) {
     const filePath = getDailyNotePath();
-    const absolutePath = filePath + '/' + originalFileName + '.md';
-    const newFilePath = filePath + '/' + fileName + '.md';
+    const absolutePath = normalizePath(
+      filePath ? filePath + '/' + originalFileName + '.md' : originalFileName + '.md',
+    );
+    const newFilePath = normalizePath(filePath ? filePath + '/' + fileName + '.md' : fileName + '.md');
     const getFile = this.app.vault.getAbstractFileByPath(absolutePath);
-    // const deleteFile = this.app.metadataCache.getFirstLinkpathDest('', absolutePath);
-    await this.app.fileManager.renameFile(getFile, newFilePath);
+    if (getFile instanceof TFile) {
+      await this.app.fileManager.renameFile(getFile, newFilePath);
+    }
   }
 
   //eslint-disable-next-line
@@ -245,26 +243,6 @@ export class MemosSettingTab extends PluginSettingTab {
         }),
       );
 
-    new Setting(containerEl)
-      .setName(t('Use Tags In Vault'))
-      .setDesc(t('Use tags in vault rather than only in Memos. False by default.'))
-      .addToggle((toggle) =>
-        toggle.setValue(this.plugin.settings.UseVaultTags).onChange(async (value) => {
-          this.plugin.settings.UseVaultTags = value;
-          this.applySettingsUpdate();
-        }),
-      );
-
-    new Setting(containerEl)
-      .setName(t('Always Show Leaf Sidebar on PC'))
-      .setDesc(t('Show left sidebar on PC even when the leaf width is less than 875px. False by default.'))
-      .addToggle((toggle) =>
-        toggle.setValue(this.plugin.settings.ShowLeftSideBar).onChange(async (value) => {
-          this.plugin.settings.ShowLeftSideBar = value;
-          this.applySettingsUpdate();
-        }),
-      );
-
     this.containerEl.createEl('h1', { text: t('Advanced Options') });
 
     // new Setting(containerEl)
@@ -361,21 +339,6 @@ export class MemosSettingTab extends PluginSettingTab {
           .onChange(async (value) => {
             await this.changeFileName(this.plugin.settings.DeleteFileName, value);
             this.plugin.settings.DeleteFileName = value;
-
-            this.applySettingsUpdate();
-          }),
-      );
-
-    new Setting(containerEl)
-      .setName(t('File Name of Query File'))
-      .setDesc(t("Set the filename for query file. 'query' By default"))
-      .addText((text) =>
-        text
-          .setPlaceholder(DEFAULT_SETTINGS.QueryFileName)
-          .setValue(this.plugin.settings.QueryFileName)
-          .onChange(async (value) => {
-            await this.changeFileName(this.plugin.settings.QueryFileName, value);
-            this.plugin.settings.QueryFileName = value;
 
             this.applySettingsUpdate();
           }),

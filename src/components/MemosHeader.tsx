@@ -1,64 +1,39 @@
-import React, { useCallback, useContext, useEffect, useState } from 'react';
-import appContext from '../stores/appContext';
+import React, { useCallback, useState } from 'react';
 import SearchBar from './SearchBar';
-import { globalStateService, memoService, queryService } from '../services';
-import Only from './common/OnlyWhen';
+import MenuBtnsPopup from './MenuBtnsPopup';
+import { locationService, memoService } from '../services';
 import '../less/memos-header.less';
-import MenuSvg from '../icons/menu.svg?component';
+import More from '../icons/more.svg?component';
 
 interface Props {}
 
 const MemosHeader: React.FC<Props> = () => {
-  const {
-    locationState: {
-      query: { filter },
-    },
-    globalState: { isMobileView },
-    queryState: { queries },
-  } = useContext(appContext);
-
-  const [titleText, setTitleText] = useState('MEMOS');
-
-  useEffect(() => {
-    const query = queryService.getQueryById(filter);
-    if (query) {
-      setTitleText(query.title);
-    } else {
-      setTitleText('MEMOS');
-    }
-  }, [filter, queries]);
+  const [shouldShowPopupBtns, setShouldShowPopupBtns] = useState(false);
 
   const handleMemoTextClick = useCallback(() => {
+    locationService.clearQuery();
     memoService.fetchAllMemos().catch(() => {
       // do nth
     });
   }, []);
 
-  // const handleRefreshClick = useCallback(() => {
-  //   memoService.fetchAllMemos().catch(() => {
-  //     // do nth
-  //   });
-  // }, []);
-
-  const handleShowSidebarBtnClick = useCallback(() => {
-    globalStateService.setShowSiderbarInMobileView(true);
+  const handlePopupBtnClick = useCallback((event: React.MouseEvent) => {
+    event.stopPropagation();
+    setShouldShowPopupBtns((prev) => !prev);
   }, []);
 
   return (
     <div className="section-header-container memos-header-container">
       <div className="title-text" onClick={handleMemoTextClick}>
-        <Only when={isMobileView}>
-          <button className="action-btn" onClick={handleShowSidebarBtnClick}>
-            {/*<img className="icon-img" src={menuSvg} alt="menu" />*/}
-            <MenuSvg className="icon-img" />
-          </button>
-        </Only>
-        <span className="normal-text">{titleText}</span>
-        {/*<span className="refresh-icon" onClick={handleRefreshClick}>*/}
-        {/*  🔄*/}
-        {/*</span>*/}
+        <span className="normal-text">MEMOS</span>
       </div>
       <SearchBar />
+      <div className="header-actions">
+        <span className="action-btn menu-popup-btn" onClick={handlePopupBtnClick}>
+          <More className="icon-img" />
+        </span>
+        <MenuBtnsPopup shownStatus={shouldShowPopupBtns} setShownStatus={setShouldShowPopupBtns} />
+      </div>
     </div>
   );
 };

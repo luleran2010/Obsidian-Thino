@@ -9,7 +9,6 @@ import {
   FetchMemosFromNote,
   FetchMemosMark,
   ProcessEntriesBelow,
-  QueryFileName,
 } from '../memos';
 import { getAPI } from 'obsidian-dataview';
 import { t } from '../translations/helper';
@@ -92,14 +91,14 @@ export async function getMemosFromDailyNote(
   // console.log(getAPI().version.compare('>=', '0.5.9'));
 
   // Get Comments Near the Original Memos. Maybe use Dataview to fetch all memos in the near future.
-  if (CommentOnMemos && CommentsInOriginalNotes && getAPI().version.compare('>=', '0.5.9') === true) {
-    const dataviewAPI = getAPI();
-    if (dataviewAPI !== undefined && ProcessEntriesBelow !== '') {
+  const dataviewAPI = getAPI();
+  if (CommentOnMemos && CommentsInOriginalNotes && dataviewAPI?.version?.compare('>=', '0.5.9') === true) {
+    if (ProcessEntriesBelow !== '') {
       try {
         underComments = dataviewAPI
           .page(dailyNote.path)
           ?.file.lists.values?.filter(
-            (item: object) =>
+            (item: any) =>
               item.header.subpath === ProcessEntriesBelow?.replace(/#{1,} /g, '').trim() && item.children.length > 0,
           );
       } catch (e) {
@@ -109,7 +108,7 @@ export async function getMemosFromDailyNote(
       try {
         underComments = dataviewAPI
           .page(dailyNote.path)
-          ?.file.lists.values?.filter((item: object) => item.children.length > 0);
+          ?.file.lists.values?.filter((item: any) => item.children.length > 0);
       } catch (e) {
         console.error(e);
       }
@@ -201,7 +200,7 @@ export async function getMemosFromDailyNote(
         // console.log(underComments.map((item) => console.log(item.text.replace(/^\d{2}:\d{2}/, ''))));
         const originalText = line.replace(/^[-*]\s(\[(.{1})\]\s?)?/, '')?.trim();
         const commentsInMemos = underComments.filter(
-          (item) => item.text === originalText || item.line === i || item.blockId === originId,
+          (item: any) => item.text === originalText || item.line === i || item.blockId === originId,
         );
 
         if (commentsInMemos.length === 0) continue;
@@ -212,13 +211,8 @@ export async function getMemosFromDailyNote(
             // console.log(commentsInMemos[0].children.values[j].text);
             const hasId = '';
             let commentTime;
-<<<<<<< HEAD
-            if (/^\d{12}/.test(commentsInMemos[0].children.values[j].text)) {
-              commentTime = commentsInMemos[0].children.values[j].text?.match(/^\d{14}/)[0];
-=======
             if (/^\d{12}/.test(commentsInMemos[0].children[j].text)) {
               commentTime = commentsInMemos[0].children[j].text?.match(/^\d{14}/)[0];
->>>>>>> 4a164c298b6ec45f63cfe1973279f2e915033675
             } else {
               commentTime = startDate.format('YYYYMMDDHHmmSS');
             }
@@ -247,25 +241,25 @@ export async function getMemosFromDailyNote(
 }
 
 export async function getMemosFromNote(allMemos: any[], commentMemos: any[]): Promise<void> {
-  const notes = getAPI().pages(FetchMemosMark);
+  const dataviewAPI = getAPI();
+  if (!dataviewAPI) return;
+  const notes = dataviewAPI.pages(FetchMemosMark);
   const dailyNotesPath = getDailyNotePath();
   let files = notes?.values;
-  if (files.length === 0) return;
+  if (!files || files.length === 0) return;
 
   files = files.filter(
-    (item) =>
-      item.file.name !== QueryFileName &&
+    (item: any) =>
       item.file.name !== DeleteFileName &&
       item['excalidraw-plugin'] === undefined &&
       item['kanban-plugin'] === undefined &&
       item.file.folder !== dailyNotesPath,
-    // item.file.
   );
   // Get Memos from Note
   for (let i = 0; i < files.length; i++) {
     const createDate = files[i]['created'];
     // console.log(files[i]);
-    const list = files[i].file.lists?.filter((item) => item.parent === undefined);
+    const list = files[i].file.lists?.filter((item: any) => item.parent === undefined);
     if (list.length === 0) continue;
     for (let j = 0; j < list.length; j++) {
       const content = list.values[j].text;

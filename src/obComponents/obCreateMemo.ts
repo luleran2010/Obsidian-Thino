@@ -11,8 +11,8 @@ interface MContent {
 }
 
 // https://stackoverflow.com/questions/3115150/how-to-escape-regular-expression-special-characters-using-javascript
-export async function escapeRegExp(text: any) {
-  return await text.replace(/[-[\]{}()*+?.,\\^$|#\s]/g, '\\$&');
+export function escapeRegExp(text: string): string {
+  return text.replace(/[-[\]{}()*+?.,\\^$|#\s]/g, '\\$&');
 }
 
 //credit to chhoumann, original code from: https://github.com/chhoumann/quickadd/blob/7536a120701a626ef010db567cea7cf3018e6c82/src/utility.ts#L130
@@ -32,22 +32,14 @@ export function getLinesInString(input: string) {
 }
 
 export async function waitForInsert(MemoContent: string, isTASK: boolean, insertDate?: any): Promise<Model.Memo> {
-  // const plugin = window.plugin;
-  const { vault } =
-    appStore.getState().dailyNotesState.app === undefined ? app : appStore.getState().dailyNotesState.app;
+  const { vault } = appStore.getState().dailyNotesState.app;
   const removeEnter = MemoContent.replace(/\n/g, '<br>');
-  let date;
-
-  if (insertDate !== undefined) {
-    date = insertDate;
-  } else {
-    date = moment();
-  }
+  const date = insertDate !== undefined ? insertDate : moment();
 
   const timeHour = date.format('HH');
   const timeMinute = date.format('mm');
 
-  let newEvent;
+  let newEvent = '';
   let lineNum;
   const timeText = String(timeHour) + `:` + String(timeMinute);
 
@@ -64,96 +56,50 @@ export async function waitForInsert(MemoContent: string, isTASK: boolean, insert
   }
 
   const dailyNotes = await getAllDailyNotes();
-  const existingFile = getDailyNote(date, dailyNotes);
-  if (!existingFile) {
-    const file = await utils.createDailyNoteCheck(date);
+  let targetFile = getDailyNote(date, dailyNotes);
+  if (!targetFile) {
+    targetFile = await utils.createDailyNoteCheck(date);
     await dailyNotesService.getMyAllDailyNotes();
-    const fileContents = await vault.read(file);
-    const newFileContent = await insertAfterHandler(InsertAfter, newEvent, fileContents);
-    await vault.modify(file, newFileContent.content);
-    if (newFileContent.posNum === -1) {
-      const allLines = getAllLinesFromFile(newFileContent.content);
-      lineNum = allLines.length + 1;
-    } else {
-      lineNum = newFileContent.posNum + 1;
-    }
-    if (isTASK) {
-      return {
-        id: date.format('YYYYMMDDHHmm') + '00' + lineNum,
-        content: MemoContent,
-        deletedAt: '',
-        createdAt: date.format('YYYY/MM/DD HH:mm:ss'),
-        updatedAt: date.format('YYYY/MM/DD HH:mm:ss'),
-        memoType: 'TASK-TODO',
-        path: file.path,
-        hasId: '',
-        linkId: '',
-      };
-    } else {
-      return {
-        id: date.format('YYYYMMDDHHmm') + '00' + lineNum,
-        content: MemoContent,
-        deletedAt: '',
-        createdAt: date.format('YYYY/MM/DD HH:mm:ss'),
-        updatedAt: date.format('YYYY/MM/DD HH:mm:ss'),
-        memoType: 'JOURNAL',
-        path: file.path,
-        hasId: '',
-        linkId: '',
-      };
-    }
-  } else {
-    const fileContents = await vault.read(existingFile);
-    const newFileContent = await insertAfterHandler(InsertAfter, newEvent, fileContents);
-    await vault.modify(existingFile, newFileContent.content);
-    if (newFileContent.posNum === -1) {
-      const allLines = getAllLinesFromFile(newFileContent.content);
-      lineNum = allLines.length + 1;
-    } else {
-      lineNum = newFileContent.posNum + 1;
-    }
-    if (isTASK) {
-      return {
-        id: date.format('YYYYMMDDHHmm') + '00' + lineNum,
-        content: MemoContent,
-        deletedAt: '',
-        createdAt: date.format('YYYY/MM/DD HH:mm:ss'),
-        updatedAt: date.format('YYYY/MM/DD HH:mm:ss'),
-        memoType: 'TASK-TODO',
-        path: existingFile.path,
-        hasId: '',
-        linkId: '',
-      };
-    } else {
-      return {
-        id: date.format('YYYYMMDDHHmm') + '00' + lineNum,
-        content: MemoContent,
-        deletedAt: '',
-        createdAt: date.format('YYYY/MM/DD HH:mm:ss'),
-        updatedAt: date.format('YYYY/MM/DD HH:mm:ss'),
-        memoType: 'JOURNAL',
-        path: existingFile.path,
-        hasId: '',
-        linkId: '',
-      };
-    }
   }
+
+  let posNum = -1;
+  let updatedContent = '';
+  await vault.process(targetFile, (fileContents) => {
+    const newFileContent = insertAfterHandler(InsertAfter, newEvent, fileContents);
+    posNum = newFileContent.posNum;
+    updatedContent = newFileContent.content;
+    return updatedContent;
+  });
+
+  if (posNum === -1) {
+    const allLines = getAllLinesFromFile(updatedContent);
+    lineNum = allLines.length + 1;
+  } else {
+    lineNum = posNum + 1;
+  }
+
+  return {
+    id: date.format('YYYYMMDDHHmm') + '00' + lineNum,
+    content: MemoContent,
+    deletedAt: '',
+    createdAt: date.format('YYYY/MM/DD HH:mm:ss'),
+    updatedAt: date.format('YYYY/MM/DD HH:mm:ss'),
+    memoType: isTASK ? 'TASK-TODO' : 'JOURNAL',
+    path: targetFile.path,
+    hasId: '',
+    linkId: '',
+  };
 }
 
 //credit to chhoumann, original code from: https://github.com/chhoumann/quickadd
-export async function insertAfterHandler(targetString: string, formatted: string, fileContent: string) {
-  // const targetString: string = plugin.settings.InsertAfter;
+export function insertAfterHandler(targetString: string, formatted: string, fileContent: string): MContent {
   //eslint-disable-next-line
-  const targetRegex = new RegExp(`\s*${await escapeRegExp(targetString)}\s*`);
+  const targetRegex = new RegExp(`\s*${escapeRegExp(targetString)}\s*`);
   const fileContentLines: string[] = getLinesInString(fileContent);
 
   const targetPosition = fileContentLines.findIndex((line) => targetRegex.test(line));
   const targetNotFound = targetPosition === -1;
   if (targetNotFound) {
-    // if (this.choice.insertAfter?.createIfNotFound) {
-    //     return await createInsertAfterIfNotFound(formatted);
-    // }
-
     console.log('unable to find insert after line in file.');
   }
 
@@ -175,19 +121,18 @@ export async function insertAfterHandler(targetString: string, formatted: string
 
     if (!endOfSectionIndex) endOfSectionIndex = targetPosition;
 
-    return await insertTextAfterPositionInBody(formatted, fileContent, endOfSectionIndex, foundNextHeader);
+    return insertTextAfterPositionInBody(formatted, fileContent, endOfSectionIndex, foundNextHeader);
   } else {
-    return await insertTextAfterPositionInBody(formatted, fileContent, fileContentLines.length - 1, foundNextHeader);
+    return insertTextAfterPositionInBody(formatted, fileContent, fileContentLines.length - 1, foundNextHeader);
   }
-  // return insertTextAfterPositionInBody(formatted, fileContent, targetPosition);
 }
 
-export async function insertTextAfterPositionInBody(
+export function insertTextAfterPositionInBody(
   text: string,
   body: string,
   pos: number,
   found?: boolean,
-): Promise<MContent> {
+): MContent {
   if (pos === -1) {
     return {
       content: `${body}\n${text}`,

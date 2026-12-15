@@ -36,7 +36,7 @@ export namespace storage {
         const stringifyValue = localStorage.getItem(key);
         if (stringifyValue !== null) {
           const val = JSON.parse(stringifyValue);
-          data[key] = val;
+          (data as Record<string, unknown>)[key] = val;
         }
       } catch (error: any) {
         console.error('Get storage failed in ', key, error);

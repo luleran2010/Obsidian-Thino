@@ -6,7 +6,6 @@ import { storage } from '../helpers/storage';
 import Editor, { EditorRefActions } from './Editor/Editor';
 import '../less/memo-editor.less';
 import '../less/select-date-picker.less';
-import Tag from '../icons/tag.svg?component';
 import ImageSvg from '../icons/image.svg?component';
 import JournalSvg from '../icons/journal.svg?component';
 import TaskSvg from '../icons/checkbox-active.svg?component';
@@ -115,8 +114,8 @@ const MemoEditor: React.FC<Props> = () => {
 
     if (leaves.length > 0) {
       const leaf = leaves[0];
-      // leafView = leaf.view.containerEl;
-      memosWidth = leaf.width > 0 ? leaf.width : window.outerWidth;
+      const leafWidth = leaf.view.containerEl.clientWidth;
+      memosWidth = leafWidth > 0 ? leafWidth : window.outerWidth;
     } else {
       // leafView = document;
       memosWidth = window.outerWidth;
@@ -661,31 +660,6 @@ const MemoEditor: React.FC<Props> = () => {
     }
   };
 
-  const handleTagTextBtnClick = useCallback(() => {
-    if (!editorRef.current) {
-      return;
-    }
-
-    const currentValue = editorRef.current.getContent();
-    const selectionStart = editorRef.current.element.selectionStart;
-    const prevString = currentValue.slice(0, selectionStart);
-    const nextString = currentValue.slice(selectionStart);
-
-    let nextValue = prevString + '# ' + nextString;
-    let cursorIndex = prevString.length + 1;
-
-    if (prevString.endsWith('#') && nextString.startsWith(' ')) {
-      nextValue = prevString.slice(0, prevString.length - 1) + nextString.slice(1);
-      cursorIndex = prevString.length - 1;
-    }
-
-    editorRef.current.element.value = nextValue;
-    editorRef.current.element.setSelectionRange(cursorIndex, cursorIndex);
-
-    editorRef.current.focus();
-    handleContentChange(editorRef.current.element.value);
-  }, []);
-
   const updateDateSelectorPopupPosition = useCallback(() => {
     if (!editorRef.current || !popperRef.current) {
       return;
@@ -777,21 +751,12 @@ const MemoEditor: React.FC<Props> = () => {
         {...editorConfig}
         tools={
           <>
-            {/*<img className="action-btn add-tag" src={tag}  />*/}
-            <Tag className="action-btn add-tag" onClick={handleTagTextBtnClick} />
-            {/*<img className="action-btn file-upload" src={imageSvg} onClick={handleUploadFileBtnClick} />*/}
             <ImageSvg className="action-btn file-upload" onClick={handleUploadFileBtnClick} />
-            {/*<img*/}
-            {/*  className="action-btn list-or-task"*/}
-            {/*  src={`${!isListShown ? journalSvg : taskSvg}`}*/}
-            {/*  onClick={handleChangeStatus}*/}
-            {/*/>*/}
             {!isListShown ? (
               <JournalSvg className="action-btn list-or-task" onClick={handleChangeStatus} />
             ) : (
               <TaskSvg className="action-btn list-or-task" onClick={handleChangeStatus} />
             )}
-            {/* <img className={`action-btn ${isListShown ? "" : "hidden"}`} src={taskSvg} onClick={handleChangeStatus} /> */}
           </>
         }
       />

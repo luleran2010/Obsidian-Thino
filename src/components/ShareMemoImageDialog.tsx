@@ -279,7 +279,7 @@ const ShareMemoImageDialog: React.FC<Props> = (props: Props) => {
   };
 
   const handleCopytoClipboardBtnClick = async () => {
-    const { vault } = appStore.getState().dailyNotesState.app;
+    const { vault, fileManager } = appStore.getState().dailyNotesState.app;
     const divs = document.querySelector('.memo-shortcut-img') as HTMLElement;
     const myBase64 = divs.getAttribute('src').split('base64,')[1];
     const blobInput = convertBase64ToBlob(myBase64, 'image/png');
@@ -297,8 +297,10 @@ const ShareMemoImageDialog: React.FC<Props> = (props: Props) => {
         }
         if (aFile !== undefined) {
           newFile = await vault.createBinary(
-            //@ts-expect-error, private method
-            await vault.getAvailablePathForAttachments(`Pasted Image ${moment().format('YYYYMMDDHHmmss')}`, ext, aFile),
+            await fileManager.getAvailablePathForAttachment(
+              `Pasted Image ${moment().format('YYYYMMDDHHmmss')}.${ext}`,
+              aFile.path,
+            ),
             buffer,
           );
         }
@@ -374,7 +376,7 @@ const ShareMemoImageDialog: React.FC<Props> = (props: Props) => {
             <Only when={internalImageUrls.length > 0}>
               <div className="images-container internal-embed image-embed is-loaded">
                 {internalImageUrls.map((imgUrl, idx) => (
-                  <img key={idx} className="memo-img" src={imgUrl.path} alt={imgUrl.altText} path={imgUrl.filePath} />
+                  <img key={idx} className="memo-img" src={imgUrl.path} alt={imgUrl.altText} data-path={imgUrl.filePath} />
                 ))}
               </div>
             </Only>

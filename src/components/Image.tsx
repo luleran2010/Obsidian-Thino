@@ -22,8 +22,8 @@ const Image: React.FC<Props> = (props: Props) => {
   };
 
   return (
-    <div className={'image-container ' + className} onClick={handleImageClick} referrerPolicy={referrerPolicy}>
-      <img src={imgUrl} alt={alt} decoding="async" loading="lazy" />
+    <div className={'image-container ' + className} onClick={handleImageClick}>
+      <img src={imgUrl} alt={alt} referrerPolicy={referrerPolicy as any} decoding="async" loading="lazy" />
     </div>
   );
 };

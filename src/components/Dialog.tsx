@@ -46,15 +46,25 @@ export function showDialog<T extends DialogProps>(
   DialogComponent: React.FC<T>,
   props?: Omit<T, 'destroy'>,
 ): DialogCallback {
-  const tempDiv = document.createElement('div');
-  document.body.append(tempDiv);
+  const targetDocument = typeof activeDocument !== 'undefined' ? activeDocument : document;
+  const targetWindow = typeof activeWindow !== 'undefined' ? activeWindow : window;
+  const tempDiv = targetDocument.createElement('div');
+  targetDocument.body.append(tempDiv);
 
   setTimeout(() => {
     tempDiv.firstElementChild?.classList.add('showup');
   }, 0);
 
+  const handleKeyDown = (e: globalThis.KeyboardEvent) => {
+    if (e.key === 'Escape') {
+      cbs.destroy();
+    }
+  };
+  targetWindow.addEventListener('keydown', handleKeyDown);
+
   const cbs: DialogCallback = {
     destroy: () => {
+      targetWindow.removeEventListener('keydown', handleKeyDown);
       tempDiv.firstElementChild?.classList.remove('showup');
       tempDiv.firstElementChild?.classList.add('showoff');
       setTimeout(() => {

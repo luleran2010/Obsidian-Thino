@@ -4,6 +4,8 @@
   .flex(column, flex-start, flex-start);
   flex-grow: 1;
   width: 100%;
+  padding: 0;
+  box-sizing: border-box;
   overflow-y: scroll;
   gap: 8px;
   .hide-scroll-bar();
@@ -11,11 +13,11 @@
   > .status-text-container {
     .flex(column, flex-start, center);
     width: 100%;
-    margin-top: 16px;
-    margin-bottom: 16px;
+    margin-top: 12px;
+    margin-bottom: 12px;
 
     &.completed {
-      margin-bottom: 64px;
+      margin-bottom: 40px;
     }
 
     &.invisible {
@@ -29,24 +31,20 @@
   }
 
   &.completed {
-    padding-bottom: 80px;
+    padding-bottom: 40px;
   }
 }
 
-//@media only screen and (max-width: 875px) {
-//  div[data-type='memos_view'] .memolist-wrapper {
-//    padding: 0 12px;
-//  }
-//}
-
 div[data-type='memos_view'].mobile-view .memolist-wrapper {
-  padding: 0 12px;
+  padding: 0;
 }
 
 .theme-dark div[data-type='memos_view'] .memolist-wrapper {
   .flex(column, flex-start, flex-start);
   flex-grow: 1;
   width: 100%;
+  padding: 0;
+  box-sizing: border-box;
   overflow-y: scroll;
   gap: 8px;
   .hide-scroll-bar();
@@ -54,11 +52,11 @@ div[data-type='memos_view'].mobile-view .memolist-wrapper {
   > .status-text-container {
     .flex(column, flex-start, center);
     width: 100%;
-    margin-top: 16px;
-    margin-bottom: 16px;
+    margin-top: 12px;
+    margin-bottom: 12px;
 
     &.completed {
-      margin-bottom: 64px;
+      margin-bottom: 40px;
     }
 
     &.invisible {
@@ -72,20 +70,12 @@ div[data-type='memos_view'].mobile-view .memolist-wrapper {
   }
 
   &.completed {
-    padding-bottom: 80px;
+    padding-bottom: 40px;
   }
 }
 
-//@media only screen and (max-width: 875px) {
-//  .theme-dark {
-//    div[data-type='memos_view'] .memolist-wrapper {
-//      padding: 0 12px;
-//    }
-//  }
-//}
-
 .theme-dark {
   div[data-type='memos_view'].mobile-view .memolist-wrapper {
-    padding: 0 12px;
+    padding: 0;
   }
 }

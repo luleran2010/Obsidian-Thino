@@ -4,6 +4,7 @@ import React from 'react';
 import ReactDOM from 'react-dom';
 import App from './App';
 import type MemosPlugin from './index';
+import type { MemosSettings } from './setting';
 import { dailyNotesService, globalStateService, memoService } from './services';
 import { getDateFromFile } from 'obsidian-daily-notes-interface';
 
@@ -71,22 +72,14 @@ export class Memos extends ItemView {
     const leaves = this.app.workspace.getLeavesOfType(MEMOS_VIEW_TYPE);
     if (leaves.length > 0) {
       const leaf = leaves[0];
-      if (leaf.width > 875) {
-        // hide the sidebar
-
-        globalStateService.setIsMobileView(false);
+      const leafWidth = leaf.view.containerEl.clientWidth;
+      const isCompact = Platform.isMobile || leafWidth <= 875;
+      globalStateService.setIsMobileView(isCompact);
+      if (isCompact) {
+        leaf.view.containerEl.classList.add('mobile-view');
+      } else {
         leaf.view.containerEl.classList.remove('mobile-view');
-        globalStateService.setIsMobileView(leaf.width <= 875);
-        return;
       }
-
-      if (ShowLeftSideBar && !Platform.isMobile) {
-        return;
-      }
-
-      globalStateService.setIsMobileView(true);
-      leaf.view.containerEl.classList.add('mobile-view');
-      globalStateService.setIsMobileView(leaf.width <= 875);
     }
   }
 
@@ -130,40 +123,7 @@ export class Memos extends ItemView {
 
     dailyNotesService.getApp(this.app);
 
-    InsertAfter = this.plugin.settings.InsertAfter;
-    UserName = this.plugin.settings.UserName;
-    ProcessEntriesBelow = this.plugin.settings.ProcessEntriesBelow;
-    SaveMemoButtonLabel = this.plugin.settings.SaveMemoButtonLabel;
-    SaveMemoButtonIcon = this.plugin.settings.SaveMemoButtonIcon;
-    DefaultPrefix = this.plugin.settings.DefaultPrefix;
-    InsertDateFormat = this.plugin.settings.InsertDateFormat;
-    DefaultEditorLocation = this.plugin.settings.DefaultEditorLocation;
-    UseButtonToShowEditor = this.plugin.settings.UseButtonToShowEditor;
-    FocusOnEditor = this.plugin.settings.FocusOnEditor;
-    OpenDailyMemosWithMemos = this.plugin.settings.OpenDailyMemosWithMemos;
-    HideDoneTasks = this.plugin.settings.HideDoneTasks;
-    ShareFooterStart = this.plugin.settings.ShareFooterStart;
-    ShareFooterEnd = this.plugin.settings.ShareFooterEnd;
-    OpenMemosAutomatically = this.plugin.settings.OpenMemosAutomatically;
-    // EditorMaxHeight = this.plugin.settings.EditorMaxHeight;
-    ShowTime = this.plugin.settings.ShowTime;
-    ShowDate = this.plugin.settings.ShowDate;
-    AddBlankLineWhenDate = this.plugin.settings.AddBlankLineWhenDate;
-    AutoSaveWhenOnMobile = this.plugin.settings.AutoSaveWhenOnMobile;
-    QueryFileName = this.plugin.settings.QueryFileName;
-    DeleteFileName = this.plugin.settings.DeleteFileName;
-    UseVaultTags = this.plugin.settings.UseVaultTags;
-    DefaultDarkBackgroundImage = this.plugin.settings.DefaultDarkBackgroundImage;
-    DefaultLightBackgroundImage = this.plugin.settings.DefaultLightBackgroundImage;
-    DefaultMemoComposition = this.plugin.settings.DefaultMemoComposition;
-    ShowTaskLabel = this.plugin.settings.ShowTaskLabel;
-    CommentOnMemos = this.plugin.settings.CommentOnMemos;
-    CommentsInOriginalNotes = this.plugin.settings.CommentsInOriginalNotes;
-    FetchMemosMark = this.plugin.settings.FetchMemosMark;
-    FetchMemosFromNote = this.plugin.settings.FetchMemosFromNote;
-    ShowCommentOnMemos = this.plugin.settings.ShowCommentOnMemos;
-    UseDailyOrPeriodic = this.plugin.settings.UseDailyOrPeriodic;
-    ShowLeftSideBar = this.plugin.settings.ShowLeftSideBar;
+    syncMemosSettings(this.plugin.settings);
 
     this.memosComponent = React.createElement(App);
 
@@ -172,8 +132,41 @@ export class Memos extends ItemView {
   }
 
   async onClose() {
-    // Nothing to clean up.
+    ReactDOM.unmountComponentAtNode(this.contentEl);
   }
+}
+
+export function syncMemosSettings(settings: MemosSettings): void {
+  InsertAfter = settings.InsertAfter;
+  UserName = settings.UserName;
+  ProcessEntriesBelow = settings.ProcessEntriesBelow;
+  SaveMemoButtonLabel = settings.SaveMemoButtonLabel;
+  SaveMemoButtonIcon = settings.SaveMemoButtonIcon;
+  DefaultPrefix = settings.DefaultPrefix;
+  InsertDateFormat = settings.InsertDateFormat;
+  DefaultEditorLocation = settings.DefaultEditorLocation;
+  UseButtonToShowEditor = settings.UseButtonToShowEditor;
+  FocusOnEditor = settings.FocusOnEditor;
+  OpenDailyMemosWithMemos = settings.OpenDailyMemosWithMemos;
+  HideDoneTasks = settings.HideDoneTasks;
+  ShareFooterStart = settings.ShareFooterStart;
+  ShareFooterEnd = settings.ShareFooterEnd;
+  OpenMemosAutomatically = settings.OpenMemosAutomatically;
+  ShowTime = settings.ShowTime;
+  ShowDate = settings.ShowDate;
+  AddBlankLineWhenDate = settings.AddBlankLineWhenDate;
+  AutoSaveWhenOnMobile = settings.AutoSaveWhenOnMobile;
+  DeleteFileName = settings.DeleteFileName;
+  DefaultDarkBackgroundImage = settings.DefaultDarkBackgroundImage;
+  DefaultLightBackgroundImage = settings.DefaultLightBackgroundImage;
+  DefaultMemoComposition = settings.DefaultMemoComposition;
+  ShowTaskLabel = settings.ShowTaskLabel;
+  CommentOnMemos = settings.CommentOnMemos;
+  CommentsInOriginalNotes = settings.CommentsInOriginalNotes;
+  FetchMemosMark = settings.FetchMemosMark;
+  FetchMemosFromNote = settings.FetchMemosFromNote;
+  ShowCommentOnMemos = settings.ShowCommentOnMemos;
+  UseDailyOrPeriodic = settings.UseDailyOrPeriodic;
 }
 
 export let InsertAfter: string;
@@ -196,9 +189,7 @@ export let ShowTime: boolean;
 export let ShowDate: boolean;
 export let AddBlankLineWhenDate: boolean;
 export let AutoSaveWhenOnMobile: boolean;
-export let QueryFileName: string;
 export let DeleteFileName: string;
-export let UseVaultTags: boolean;
 export let DefaultDarkBackgroundImage: string;
 export let DefaultLightBackgroundImage: string;
 export let DefaultMemoComposition: string;
@@ -209,4 +200,3 @@ export let FetchMemosMark: string;
 export let FetchMemosFromNote: boolean;
 export let ShowCommentOnMemos: boolean;
 export let UseDailyOrPeriodic: string;
-export let ShowLeftSideBar: boolean;

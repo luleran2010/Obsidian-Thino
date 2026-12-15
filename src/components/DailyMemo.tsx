@@ -156,7 +156,7 @@ const DailyMemo: React.FC<Props> = (props: Props) => {
         <Only when={internalImageUrls.length > 0}>
           <div className="images-container internal-embed image-embed is-loaded">
             {internalImageUrls.map((imgUrl, idx) => (
-              <img key={idx} src={imgUrl.path} alt={imgUrl.altText} path={imgUrl.filePath} />
+              <img key={idx} src={imgUrl.path} alt={imgUrl.altText} data-path={imgUrl.filePath} />
             ))}
           </div>
         </Only>

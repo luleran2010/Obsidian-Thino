@@ -33,7 +33,7 @@ const DailyMemoDiaryDialog: React.FC<Props> = (props: Props) => {
   const [showDatePicker, toggleShowDatePicker] = useToggle(false);
   const memosElRef = useRef<HTMLDivElement>(null);
   const currentDate = new Date(currentDateStamp);
-  const { vault } = appStore.getState().dailyNotesState.app;
+  const { vault, fileManager } = appStore.getState().dailyNotesState.app;
 
   useEffect(() => {
     const setDailyMemos = () => {
@@ -91,11 +91,9 @@ const DailyMemoDiaryDialog: React.FC<Props> = (props: Props) => {
               }
               if (aFile !== undefined) {
                 newFile = await vault.createBinary(
-                  //@ts-expect-error, private method
-                  await vault.getAvailablePathForAttachments(
-                    `Pasted Image ${moment().format('YYYYMMDDHHmmss')}`,
-                    ext,
-                    aFile,
+                  await fileManager.getAvailablePathForAttachment(
+                    `Pasted Image ${moment().format('YYYYMMDDHHmmss')}.${ext}`,
+                    aFile.path,
                   ),
                   buffer,
                 );

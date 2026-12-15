@@ -19,12 +19,6 @@ declare namespace Model {
     path?: string;
   }
 
-  interface Query extends BaseModel {
-    title: string;
-    querystring: string;
-    pinnedAt: string;
-  }
-
   interface Resource {
     id: string;
     filename: string;

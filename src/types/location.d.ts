@@ -4,11 +4,9 @@ interface TDuration {
 }
 
 interface Query {
-  tag: string;
   duration: TDuration | null;
   type: MemoSpecType | '';
   text: string;
-  filter: string;
 }
 
 type AppRouter = '/' | '/homeboard' | '/recycle' | '/setting';

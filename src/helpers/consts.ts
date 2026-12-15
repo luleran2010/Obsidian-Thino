@@ -1,6 +1,3 @@
-// 移动端样式适配额外类名
-export const SHOW_SIDERBAR_MOBILE_CLASSNAME = 'mobile-show-sidebar';
-
 // 默认动画持续时长
 export const ANIMATION_DURATION = 200;
 

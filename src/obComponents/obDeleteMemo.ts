@@ -6,11 +6,11 @@ import { DeleteFileName, InsertAfter } from '../memos';
 import { getDailyNotePath } from '../helpers/utils';
 
 export async function restoreDeletedMemo(deletedMemoid: string): Promise<any[]> {
-  const { vault, metadataCache } = appStore.getState().dailyNotesState.app;
+  const { vault } = appStore.getState().dailyNotesState.app;
   if (/\d{14,}/.test(deletedMemoid)) {
     const filePath = getDailyNotePath();
-    const absolutePath = filePath + '/' + DeleteFileName + '.md';
-    const deleteFile = metadataCache.getFirstLinkpathDest('', absolutePath);
+    const absolutePath = normalizePath(filePath ? filePath + '/' + DeleteFileName + '.md' : DeleteFileName + '.md');
+    const deleteFile = vault.getAbstractFileByPath(absolutePath);
 
     if (deleteFile instanceof TFile) {
       let fileContents = await vault.read(deleteFile);
@@ -60,11 +60,11 @@ export async function restoreDeletedMemo(deletedMemoid: string): Promise<any[]> 
 }
 
 export async function deleteForever(deletedMemoid: string): Promise<void> {
-  const { vault, metadataCache } = appStore.getState().dailyNotesState.app;
+  const { vault } = appStore.getState().dailyNotesState.app;
   if (/\d{14,}/.test(deletedMemoid)) {
     const filePath = getDailyNotePath();
-    const absolutePath = filePath + '/' + DeleteFileName + '.md';
-    const deleteFile = metadataCache.getFirstLinkpathDest('', absolutePath);
+    const absolutePath = normalizePath(filePath ? filePath + '/' + DeleteFileName + '.md' : DeleteFileName + '.md');
+    const deleteFile = vault.getAbstractFileByPath(absolutePath);
 
     if (deleteFile instanceof TFile) {
       let fileContents = await vault.read(deleteFile);
@@ -88,12 +88,12 @@ export async function deleteForever(deletedMemoid: string): Promise<void> {
 }
 
 export async function getDeletedMemos(): Promise<any[]> {
-  const { vault, metadataCache } = appStore.getState().dailyNotesState.app;
+  const { vault } = appStore.getState().dailyNotesState.app;
 
   const filePath = getDailyNotePath();
-  const absolutePath = filePath + '/' + DeleteFileName + '.md';
+  const absolutePath = normalizePath(filePath ? filePath + '/' + DeleteFileName + '.md' : DeleteFileName + '.md');
   const deletedMemos: any[] | PromiseLike<any[]> = [];
-  const deleteFile = metadataCache.getFirstLinkpathDest('', absolutePath);
+  const deleteFile = vault.getAbstractFileByPath(absolutePath);
   if (deleteFile instanceof TFile) {
     let fileContents = await vault.read(deleteFile);
     let fileLines = getAllLinesFromFile(fileContents);
@@ -131,12 +131,12 @@ export async function getDeletedMemos(): Promise<any[]> {
 }
 
 export const sendMemoToDelete = async (memoContent: string): Promise<any> => {
-  const { metadataCache, vault } = appStore.getState().dailyNotesState.app;
+  const { vault } = appStore.getState().dailyNotesState.app;
 
   const filePath = getDailyNotePath();
-  const absolutePath = filePath + '/' + DeleteFileName + '.md';
+  const absolutePath = normalizePath(filePath ? filePath + '/' + DeleteFileName + '.md' : DeleteFileName + '.md');
 
-  const deleteFile = metadataCache.getFirstLinkpathDest('', absolutePath);
+  const deleteFile = vault.getAbstractFileByPath(absolutePath);
 
   if (deleteFile instanceof TFile) {
     const fileContents = await vault.read(deleteFile);

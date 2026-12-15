@@ -3,8 +3,6 @@ import utils from '../helpers/utils';
 export interface State {
   memos: Model.Memo[];
   commentMemos: Model.Memo[];
-  tags: string[];
-  tagsNum: object;
 }
 
 interface SetMemosAction {
@@ -18,14 +16,6 @@ interface SetCommentMemosAction {
   type: 'SET_COMMENT_MEMOS';
   payload: {
     commentMemos: Model.Memo[];
-  };
-}
-
-interface SetTagsAction {
-  type: 'SET_TAGS';
-  payload: {
-    tags: string[];
-    tagsNum: object;
   };
 }
 
@@ -63,7 +53,6 @@ interface EditCommentMemoByIdAction {
 export type Actions =
   | SetMemosAction
   | SetCommentMemosAction
-  | SetTagsAction
   | InsertMemoAction
   | InsertCommentMemoAction
   | DeleteMemoByIdAction
@@ -98,13 +87,6 @@ export function reducer(state: State, action: Actions): State {
       return {
         ...state,
         commentMemos: [...memos],
-      };
-    }
-    case 'SET_TAGS': {
-      return {
-        ...state,
-        tags: action.payload.tags,
-        tagsNum: action.payload.tagsNum,
       };
     }
     case 'INSERT_MEMO': {
@@ -180,6 +162,4 @@ export function reducer(state: State, action: Actions): State {
 export const defaultState: State = {
   memos: [],
   commentMemos: [],
-  tags: [],
-  tagsNum: {} as { [key: string]: number },
 };

@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useRef } from 'react';
 import { locationService, resourceService } from '../services';
 import showAboutSiteDialog from './AboutSiteDialog';
+import showDailyMemoDiaryDialog from './DailyMemoDiaryDialog';
 import '../less/menu-btns-popup.less';
 import dailyNotesService from '../services/dailyNotesService';
 import { t } from '../translations/helper';
@@ -66,10 +67,8 @@ const MenuBtnsPopup: React.FC<Props> = (props: Props) => {
   }, []);
 
   const handleMyAccountBtnClick = () => {
-    //@ts-expect-error, private method
-    app.setting.open();
-    //@ts-expect-error, private method
-    app.setting.openTabById('obsidian-memos');
+    app.setting?.open();
+    app.setting?.openTabById('obsidian-memos');
   };
 
   const handleMemosTrashBtnClick = () => {
@@ -80,12 +79,15 @@ const MenuBtnsPopup: React.FC<Props> = (props: Props) => {
     showAboutSiteDialog();
   };
 
-  const handleHomeBoardBtnClick = async () => {
-    locationService.pushHistory('/homeboard');
+  const handleDailyMemoBtnClick = () => {
+    showDailyMemoDiaryDialog();
   };
 
   return (
     <div className={`menu-btns-popup ${shownStatus ? '' : 'hidden'}`} ref={popupElRef}>
+      <button className="btn action-btn" onClick={handleDailyMemoBtnClick}>
+        <span className="icon">📅</span> {t('Daily Memos')}
+      </button>
       <button className="btn action-btn" onClick={handleMyAccountBtnClick}>
         <span className="icon">👤</span> {t('Settings')}
       </button>
@@ -98,9 +100,6 @@ const MenuBtnsPopup: React.FC<Props> = (props: Props) => {
       <button className="btn action-btn" onClick={handleAboutBtnClick}>
         <span className="icon">🤠</span> {t('About Me')}
       </button>
-      {/*<button className="btn action-btn" onClick={handleHomeBoardBtnClick}>*/}
-      {/*  <span className="icon">👋</span> Memos Board(Beta)*/}
-      {/*</button>*/}
     </div>
   );
 };

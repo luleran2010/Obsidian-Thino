@@ -3,9 +3,9 @@
 // import api from "../helpers/api";
 import appStore from '../stores/appStore';
 import { getAllDailyNotes, getDailyNote } from 'obsidian-daily-notes-interface';
-import { App, TFile } from 'obsidian';
-import { Moment } from '_obsidian@0.13.11@obsidian/node_modules/moment';
-// import { Moment}  from "obsidian";
+import { App, moment, TFile } from 'obsidian';
+
+type Moment = ReturnType<typeof moment>;
 
 class DailyNotesService {
   public getState() {

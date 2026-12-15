@@ -22,27 +22,22 @@ class ResourceService {
     const { vault, fileManager } = appStore.getState().dailyNotesState.app;
 
     const fileArray = await file.arrayBuffer();
-    const ext = getExt(file.type);
+    const ext = getExt(file.type) || 'png';
+    const fileName = `Pasted Image ${moment().format('YYYYMMDDHHmmss')}.${ext}`;
 
     const dailyNotes = getAllDailyNotes();
     const date = moment();
     const existingFile = getDailyNote(date, dailyNotes);
-    let newFile;
+    let newFile: TFile;
     if (!existingFile) {
       const dailyFile = await createDailyNote(date);
       newFile = await vault.createBinary(
-        //@ts-expect-error, private method
-        await vault.getAvailablePathForAttachments(`Pasted Image ${moment().format('YYYYMMDDHHmmss')}`, ext, dailyFile),
+        await fileManager.getAvailablePathForAttachment(fileName, dailyFile.path),
         fileArray,
       );
     } else if (existingFile instanceof TFile) {
       newFile = await vault.createBinary(
-        //@ts-expect-error, private method
-        await vault.getAvailablePathForAttachments(
-          `Pasted Image ${moment().format('YYYYMMDDHHmmss')}`,
-          ext,
-          existingFile,
-        ),
+        await fileManager.getAvailablePathForAttachment(fileName, existingFile.path),
         fileArray,
       );
     }

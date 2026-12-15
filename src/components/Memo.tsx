@@ -1,12 +1,10 @@
 import React, { memo, useCallback, useContext, useEffect, useMemo, useRef } from 'react';
 import {
-  FIRST_TAG_REG,
   IMAGE_URL_REG,
   LINK_REG,
   MARKDOWN_URL_REG,
   MD_LINK_REG,
   MEMO_LINK_REG,
-  TAG_REG,
   WIKI_IMAGE_URL_REG,
 } from '../helpers/consts';
 import useState from 'react-usestateref';
@@ -616,8 +614,6 @@ export function formatMemoContent(content: string, memoid?: string) {
   // }
 
   content = content
-    .replace(TAG_REG, "<span class='tag-span'>#$1</span>")
-    .replace(FIRST_TAG_REG, "<p><span class='tag-span'>#$2</span>")
     .replace(LINK_REG, "$1<a class='link' target='_blank' rel='noreferrer' href='$2'>$2</a>")
     .replace(MD_LINK_REG, "<a class='link' target='_blank' rel='noreferrer' href='$2'>$1</a>")
     .replace(MEMO_LINK_REG, "<span class='memo-link-text' data-value='$2'>$1</span>")

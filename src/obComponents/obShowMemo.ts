@@ -1,22 +1,19 @@
-import { Platform } from 'obsidian';
+import { normalizePath, Platform, TFile } from 'obsidian';
 import dailyNotesService from '../services/dailyNotesService';
 
 export const showMemoInDailyNotes = async (memoId: string, memoPath: string): Promise<any> => {
   const { app } = dailyNotesService.getState();
 
   const lineNum = parseInt(memoId.slice(14));
-  // const memoDateString = memoId.slice(0, 14);
-  // const date = moment(memoDateString, 'YYYYMMDDHHmmss');
-  // const file = getDailyNote(date, dailyNotes);
-  const file = app.metadataCache.getFirstLinkpathDest('', memoPath);
+  const file = app.vault.getAbstractFileByPath(normalizePath(memoPath));
+  if (!(file instanceof TFile)) {
+    return;
+  }
   if (!Platform.isMobile) {
-    const leaf = app.workspace.splitActiveLeaf();
+    const leaf = app.workspace.getLeaf('split');
     leaf.openFile(file, { eState: { line: lineNum } });
   } else {
-    let leaf = app.workspace.activeLeaf;
-    if (leaf === null) {
-      leaf = app.workspace.getLeaf(true);
-    }
+    const leaf = app.workspace.getLeaf(false);
     leaf.openFile(file, { eState: { line: lineNum } });
   }
   return;
